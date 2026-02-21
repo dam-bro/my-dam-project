@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Dam Emergency Monitor</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #1a1a1a; margin: 0; }
+        .card { background: white; padding: 40px; border-radius: 30px; box-shadow: 0 20px 50px rgba(0,0,0,0.5); text-align: center; width: 350px; transition: all 0.5s; }
+        
+        /* สไตล์ตัวหนังสือวงสีฟ้า */
+        #title-text { font-size: 2rem; font-weight: bold; margin-bottom: 20px; color: #2c3e50; }
+        
+        /* เอฟเฟกต์กระพริบ */
+        .blink { animation: blinker 1s linear infinite; color: #ff0000 !important; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        .tank { width: 120px; height: 200px; border: 6px solid #34495e; border-radius: 0 0 20px 20px; margin: 20px auto; position: relative; overflow: hidden; background: #ecf0f1; }
+        .water { position: absolute; bottom: 0; left: 0; width: 100%; background: #3498db; transition: height 0.5s ease-in-out; height: 0%; }
+        
+        /* สไตล์ตัวเลข */
+        .percent { font-size: 3.5rem; font-weight: bold; color: #2c3e50; }
+        
+        /* สไตล์ข้อความแจ้งเตือน (แทนวงสีแดง) */
+        #alert-msg { font-size: 1.1rem; font-weight: bold; margin-top: 20px; min-height: 50px; color: #7f8c8d; }
+        .danger-text { color: #e74c3c; text-transform: uppercase; }
+
+        /* เปลี่ยนสีน้ำเมื่อวิกฤต */
+        .water-danger { background: #e74c3c !important; }
+    </style>
+</head>
+<body>
+
+<div id="main-card" class="card">
+    <div id="title-text">Dam Water Level</div>
+    
+    <div class="tank">
+        <div id="water-fill" class="water"></div>
+    </div>
+    
+    <div class="percent"><span id="level-text">0</span>%</div>
+    
+    <div id="alert-msg">Monitoring System Ready</div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyCKcYA1uvDz4Qoqtmqo7qXN4KOSxlhLuwM",
+        databaseURL: "https://computer-projects-nickkk-default-rtdb.asia-southeast1.firebasedatabase.app/",
+        projectId: "computer-projects-nickkk"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const levelRef = database.ref('level');
+
+    levelRef.on('value', (snapshot) => {
+        const data = snapshot.val();
+        if (data !== null) {
+            document.getElementById('level-text').innerText = data;
+            document.getElementById('water-fill').style.height = data + "%";
+
+            const title = document.getElementById('title-text');
+            const alertMsg = document.getElementById('alert-msg');
+            const water = document.getElementById('water-fill');
+            const card = document.getElementById('main-card');
+
+            // เงื่อนไขเมื่อน้ำเกิน 50%
+            if (data >= 50) {
+                // แก้ไขวงสีฟ้า: เปลี่ยนเป็น WARNING! และกระพริบ
+                title.innerText = "WARNING!";
+                title.classList.add('blink');
+                
+                // แก้ไขวงสีแดง: แสดงข้อความแจ้งเตือนอพยพ
+                alertMsg.innerHTML = "<span class='danger-text'>The water is about to overflow.<br>Please evacuate!</span>";
+                
+                // เพิ่มลูกเล่น: เปลี่ยนสีน้ำและขอบการ์ดเป็นสีแดง
+                water.classList.add('water-danger');
+                card.style.boxShadow = "0 20px 50px rgba(231, 76, 60, 0.7)";
+            } else {
+                // กลับสู่สภาวะปกติ
+                title.innerText = "Dam Water Level";
+                title.classList.remove('blink');
+                alertMsg.innerText = "Status: Normal";
+                water.classList.remove('water-danger');
+                card.style.boxShadow = "0 20px 50px rgba(0,0,0,0.1)";
+            }
+        }
+    });
+</script>
+
+</body>
+</html>
